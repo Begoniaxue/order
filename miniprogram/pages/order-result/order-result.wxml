@@ -1,0 +1,33 @@
+<view class="page">
+  <view class="success-icon">✓</view>
+  <view class="success-title">下单成功！</view>
+  <view class="success-hint">请耐心等待上菜~</view>
+
+  <view class="order-info" wx:if="{{order}}">
+    <view class="info-item">
+      <text class="label">订单编号：</text>
+      <text class="value">{{order.orderNumber}}</text>
+    </view>
+    <view class="info-item">
+      <text class="label">桌台：</text>
+      <text class="value">{{order.tableNumber}}号桌</text>
+    </view>
+    <view class="info-item">
+      <text class="label">下单时间：</text>
+      <text class="value">{{order.createdAt}}</text>
+    </view>
+    <view class="info-item">
+      <text class="label">订单金额：</text>
+      <text class="value price">¥{{order.totalAmount.toFixed(2)}}</text>
+    </view>
+    <view class="info-item" wx:if="{{order.remark}}">
+      <text class="label">备注：</text>
+      <text class="value">{{order.remark}}</text>
+    </view>
+  </view>
+
+  <view class="btn-group">
+    <button class="btn secondary" bindtap="goToCart">查看购物车</button>
+    <button class="btn primary" bindtap="goToIndex">继续点餐</button>
+  </view>
+</view>

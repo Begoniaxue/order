@@ -1,0 +1,25 @@
+{
+  "name": "order-system-server",
+  "version": "1.0.0",
+  "description": "点餐系统后端服务",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongoose": "^7.0.0",
+    "cors": "^2.8.5",
+    "multer": "^1.4.5-lts.1",
+    "jsonwebtoken": "^9.0.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.0.3",
+    "qrcode": "^1.5.1",
+    "express-validator": "^6.15.0",
+    "mongodb-memory-server": "^9.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  }
+}

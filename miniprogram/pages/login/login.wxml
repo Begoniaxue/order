@@ -1,0 +1,56 @@
+<view class="login-container">
+  <view class="login-header">
+    <view class="logo">🍽️</view>
+    <view class="title">美味餐厅</view>
+    <view class="subtitle">欢迎光临，请先登录</view>
+  </view>
+
+  <view class="login-form">
+    <view class="form-item">
+      <view class="form-label">桌号</view>
+      <input 
+        class="form-input" 
+        type="number" 
+        placeholder="请输入桌号" 
+        value="{{tableNumber}}"
+        bindinput="onTableNumberInput"
+      />
+    </view>
+
+    <view class="form-item">
+      <view class="form-label">手机号 (选填)</view>
+      <input 
+        class="form-input" 
+        type="number" 
+        placeholder="请输入手机号" 
+        value="{{phone}}"
+        bindinput="onPhoneInput"
+        maxlength="11"
+      />
+    </view>
+
+    <button 
+      class="login-btn" 
+      bindtap="onLogin"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+    >
+      登录
+    </button>
+
+    <view class="quick-login" wx:if="{{tables.length > 0}}">
+      <view class="quick-title">快速选择桌台</view>
+      <view class="table-list">
+        <view 
+          class="table-item {{selectedTableId === item._id ? 'active' : ''}}"
+          wx:for="{{tables}}" 
+          wx:key="_id"
+          bindtap="onSelectTable"
+          data-table="{{item}}"
+        >
+          {{item.tableNumber}}号桌
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
