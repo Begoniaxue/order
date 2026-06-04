@@ -1,0 +1,432 @@
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-bottom: 140rpx;
+}
+
+.group-header {
+  background: linear-gradient(135deg, #ff6b35 0%, #ff8c5a 100%);
+  padding: 40rpx 30rpx;
+  color: #fff;
+}
+
+.group-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.group-icon {
+  font-size: 40rpx;
+  margin-right: 12rpx;
+}
+
+.group-label {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.group-no-section {
+  display: flex;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 16rpx 24rpx;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.group-no-label {
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+
+.group-no {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin: 0 12rpx;
+  letter-spacing: 2rpx;
+}
+
+.copy-icon {
+  font-size: 28rpx;
+}
+
+.table-info {
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+
+.members-section {
+  background-color: #fff;
+  padding: 30rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.item-count {
+  font-size: 26rpx;
+  color: #999;
+  font-weight: normal;
+  margin-left: 8rpx;
+}
+
+.members-scroll {
+  white-space: nowrap;
+}
+
+.member-item {
+  display: inline-block;
+  text-align: center;
+  margin-right: 30rpx;
+  position: relative;
+}
+
+.member-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background-color: #ff6b35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 8rpx;
+}
+
+.avatar-text {
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.member-name {
+  font-size: 24rpx;
+  color: #666;
+  max-width: 80rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-tag {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  background-color: #ff6b35;
+  color: #fff;
+  font-size: 18rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 8rpx;
+}
+
+.items-section {
+  background-color: #fff;
+  padding: 30rpx 20rpx;
+}
+
+.empty-cart {
+  text-align: center;
+  padding: 80rpx 0;
+}
+
+.empty-icon {
+  font-size: 100rpx;
+  display: block;
+  margin-bottom: 20rpx;
+  opacity: 0.3;
+}
+
+.empty-text {
+  font-size: 30rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.empty-hint {
+  font-size: 26rpx;
+  color: #ccc;
+  display: block;
+}
+
+.item-list {
+  margin-top: 20rpx;
+}
+
+.item-card {
+  display: flex;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.item-card:last-child {
+  border-bottom: none;
+}
+
+.item-image {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.item-image image {
+  width: 100%;
+  height: 100%;
+}
+
+.item-content {
+  flex: 1;
+  margin-left: 20rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.item-name {
+  font-size: 30rpx;
+  color: #333;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.item-spec {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 6rpx;
+}
+
+.item-remark {
+  font-size: 24rpx;
+  color: #ff6b35;
+  margin-bottom: 6rpx;
+}
+
+.item-added-by {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 10rpx;
+  display: flex;
+  align-items: center;
+}
+
+.added-by-icon {
+  margin-right: 6rpx;
+}
+
+.item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.item-price {
+  font-size: 32rpx;
+  color: #ff6b35;
+  font-weight: bold;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+}
+
+.qty-btn {
+  width: 50rpx;
+  height: 50rpx;
+  border: 2rpx solid #e8e8e8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #666;
+}
+
+.qty-value {
+  width: 60rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  padding: 20rpx 30rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
+  z-index: 100;
+}
+
+.total-info {
+  margin-right: 20rpx;
+}
+
+.total-label {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.total-amount {
+  display: flex;
+  align-items: baseline;
+}
+
+.currency {
+  font-size: 26rpx;
+  color: #ff6b35;
+}
+
+.amount-value {
+  font-size: 40rpx;
+  color: #ff6b35;
+  font-weight: bold;
+}
+
+.action-buttons {
+  flex: 1;
+  display: flex;
+}
+
+.btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+  margin: 0;
+  padding: 0;
+  margin-left: 12rpx;
+}
+
+.btn-leave {
+  background-color: #f5f5f5;
+  color: #666;
+}
+
+.btn-add {
+  background-color: #fff3ee;
+  color: #ff6b35;
+}
+
+.btn-settle {
+  background-color: #ff6b35;
+  color: #fff;
+}
+
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  width: 600rpx;
+  background-color: #fff;
+  border-radius: 20rpx;
+  padding: 40rpx;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.settle-options {
+  margin-bottom: 30rpx;
+}
+
+.settle-option {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border: 2rpx solid #e8e8e8;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.settle-option.active {
+  border-color: #ff6b35;
+  background-color: #fff3ee;
+}
+
+.option-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+}
+
+.option-info {
+  flex: 1;
+}
+
+.option-title {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+}
+
+.option-desc {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.option-check {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background-color: #ff6b35;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+}
+
+.settle-option:not(.active) .option-check {
+  background-color: transparent;
+  color: transparent;
+}
+
+.modal-footer {
+  display: flex;
+}
+
+.btn-cancel {
+  flex: 1;
+  background-color: #f5f5f5;
+  color: #666;
+  margin-right: 20rpx;
+}
+
+.btn-confirm {
+  flex: 1;
+  background-color: #ff6b35;
+  color: #fff;
+}

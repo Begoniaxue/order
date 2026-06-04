@@ -1,12 +1,17 @@
 App({
   globalData: {
-    baseUrl: 'http://localhost:3000/api',
+    baseUrl: 'http://localhost:3003/api',
     tableId: '',
     tableNumber: '',
     cart: [],
     storeInfo: null,
     token: '',
-    user: null
+    user: null,
+    member: null,
+    memberToken: '',
+    groupNo: '',
+    isAddonMode: false,
+    addonOrderId: ''
   },
 
   onLaunch() {
@@ -22,10 +27,27 @@ App({
     const user = wx.getStorageSync('user') || null;
     this.globalData.token = token;
     this.globalData.user = user;
+
+    const member = wx.getStorageSync('member') || null;
+    const memberToken = wx.getStorageSync('memberToken') || '';
+    this.globalData.member = member;
+    this.globalData.memberToken = memberToken;
   },
 
   isLoggedIn() {
     return !!this.globalData.token;
+  },
+
+  isMemberLoggedIn() {
+    return !!this.globalData.memberToken && !!this.globalData.member;
+  },
+
+  getMemberDiscount() {
+    if (!this.isMemberLoggedIn() || !this.globalData.member || !this.globalData.member.level) {
+      return 1;
+    }
+    const level = this.globalData.member.level;
+    return level.discount || 1;
   },
 
   requireLogin(redirectUrl) {
@@ -47,28 +69,57 @@ App({
     wx.redirectTo({ url: '/pages/login/login' });
   },
 
-  addToCart(dish, spec = null, quantity = 1) {
+  clearMemberInfo() {
+    this.globalData.member = null;
+    this.globalData.memberToken = '';
+    wx.removeStorageSync('member');
+    wx.removeStorageSync('memberToken');
+  },
+
+  setMemberInfo(member, token) {
+    this.globalData.member = member;
+    this.globalData.memberToken = token;
+    wx.setStorageSync('member', member);
+    wx.setStorageSync('memberToken', token);
+  },
+
+  clearAddonMode() {
+    this.globalData.isAddonMode = false;
+    this.globalData.addonOrderId = '';
+  },
+
+  addToCart(dish, spec = null, quantity = 1, remark = '') {
     const cart = [...this.globalData.cart];
     const specName = spec ? spec.name : '默认';
-    const price = spec ? spec.price : dish.price;
+    const isMember = this.isMemberLoggedIn();
+    const originalPrice = spec ? spec.price : dish.price;
+    const memberPrice = isMember && dish.memberPrice ? dish.memberPrice : null;
+    const price = memberPrice || originalPrice;
+    const remarkValue = remark || '';
     
     const existingIndex = cart.findIndex(
-      item => item.dishId === dish._id && item.specName === specName
+      item => item.dishId === dish._id && item.specName === specName && (item.remark || '') === remarkValue
     );
     
     if (existingIndex > -1) {
       cart[existingIndex].quantity += quantity;
       cart[existingIndex].subtotal = cart[existingIndex].quantity * cart[existingIndex].price;
     } else {
-      cart.push({
+      const item = {
         dishId: dish._id,
         dishName: dish.name,
         dishImage: dish.image,
         specName: specName,
         price: price,
         quantity: quantity,
-        subtotal: price * quantity
-      });
+        subtotal: price * quantity,
+        remark: remarkValue
+      };
+      if (memberPrice) {
+        item.memberPrice = memberPrice;
+        item.originalPrice = originalPrice;
+      }
+      cart.push(item);
     }
     
     this.globalData.cart = cart;
@@ -76,10 +127,11 @@ App({
     return cart;
   },
 
-  updateCartItem(dishId, specName, quantity) {
+  updateCartItem(dishId, specName, quantity, remark) {
     const cart = [...this.globalData.cart];
+    const remarkValue = remark || '';
     const index = cart.findIndex(
-      item => item.dishId === dishId && item.specName === specName
+      item => item.dishId === dishId && item.specName === specName && (item.remark || '') === remarkValue
     );
     
     if (index > -1) {
@@ -96,10 +148,27 @@ App({
     return cart;
   },
 
-  removeFromCart(dishId, specName) {
+  removeFromCart(dishId, specName, remark) {
+    const remarkValue = remark || '';
     const cart = this.globalData.cart.filter(
-      item => !(item.dishId === dishId && item.specName === specName)
+      item => !(item.dishId === dishId && item.specName === specName && (item.remark || '') === remarkValue)
     );
+    this.globalData.cart = cart;
+    wx.setStorageSync('cart', cart);
+    return cart;
+  },
+
+  updateCartItemRemark(dishId, specName, oldRemark, newRemark) {
+    const cart = [...this.globalData.cart];
+    const oldRemarkValue = oldRemark || '';
+    const index = cart.findIndex(
+      item => item.dishId === dishId && item.specName === specName && (item.remark || '') === oldRemarkValue
+    );
+    
+    if (index > -1) {
+      cart[index].remark = newRemark;
+    }
+    
     this.globalData.cart = cart;
     wx.setStorageSync('cart', cart);
     return cart;

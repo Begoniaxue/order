@@ -21,7 +21,9 @@ Page({
       success: (res) => {
         wx.hideLoading();
         if (res.statusCode === 200) {
-          this.setData({ order: res.data });
+          const order = res.data;
+          order.totalAmountText = order.totalAmount.toFixed(2);
+          this.setData({ order });
         }
       },
       fail: () => {

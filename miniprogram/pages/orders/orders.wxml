@@ -1,0 +1,52 @@
+<view class="container">
+  <view class="tabs">
+    <view class="tab {{activeTab === 'all' ? 'active' : ''}}" data-tab="all" bindtap="switchTab">
+      全部
+    </view>
+    <view class="tab {{activeTab === 'pending_payment' ? 'active' : ''}}" data-tab="pending_payment" bindtap="switchTab">
+      待支付
+    </view>
+    <view class="tab {{activeTab === 'processing' ? 'active' : ''}}" data-tab="processing" bindtap="switchTab">
+      进行中
+    </view>
+    <view class="tab {{activeTab === 'completed' ? 'active' : ''}}" data-tab="completed" bindtap="switchTab">
+      已完成
+    </view>
+  </view>
+
+  <view class="order-list" wx:if="{{filteredOrders.length > 0}}">
+    <view class="order-card" wx:for="{{filteredOrders}}" wx:key="_id" data-id="{{item._id}}" bindtap="goToDetail">
+      <view class="order-header">
+        <view class="order-number">{{item.orderNumber}}</view>
+        <view class="order-status" style="color: {{item.statusColor}}">{{item.statusText}}</view>
+      </view>
+      
+      <view class="order-items">
+        <view class="item-preview">
+          <image class="item-image" src="{{item.items[0].dishImage || '/images/default-dish.png'}}" mode="aspectFill" />
+          <view class="item-info">
+            <view class="item-name">{{item.items[0].dishName}}</view>
+            <view class="item-spec">{{item.items[0].specName}}</view>
+          </view>
+        </view>
+        <view class="more-items" wx:if="{{item.items.length > 1}}">
+          等{{item.items.length}}件商品
+        </view>
+      </view>
+      
+      <view class="order-footer">
+        <view class="order-time">{{item.createdAt}}</view>
+        <view class="order-amount">¥{{item.totalAmountText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!loading}}">
+    <image class="empty-image" src="/images/default-dish.png" />
+    <view class="empty-text">暂无订单</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-text">加载中...</view>
+  </view>
+</view>

@@ -1,0 +1,97 @@
+<view class="page">
+  <view class="header">
+    <view class="logo">
+      <text class="logo-icon">📝</text>
+    </view>
+    <view class="title">会员注册</view>
+    <view class="subtitle">注册成为会员，享受专属权益</view>
+  </view>
+
+  <view class="form-card">
+    <view class="form-item">
+      <view class="input-icon">📱</view>
+      <input
+        class="form-input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入手机号"
+        value="{{phone}}"
+        bindinput="onPhoneInput"
+      />
+    </view>
+
+    <view class="form-item">
+      <view class="input-icon">🔢</view>
+      <input
+        class="form-input"
+        type="number"
+        maxlength="6"
+        placeholder="请输入验证码"
+        value="{{code}}"
+        bindinput="onCodeInput"
+      />
+      <button
+        class="code-btn"
+        bindtap="handleSendCode"
+        loading="{{codeLoading}}"
+        disabled="{{countdown > 0 || codeLoading}}"
+      >
+        {{countdown > 0 ? countdown + 's' : '获取验证码'}}
+      </button>
+    </view>
+
+    <view class="form-item">
+      <view class="input-icon">🔒</view>
+      <input
+        class="form-input"
+        type="password"
+        maxlength="20"
+        placeholder="请设置密码（6-20位）"
+        value="{{password}}"
+        bindinput="onPasswordInput"
+      />
+    </view>
+
+    <view class="form-item">
+      <view class="input-icon">🔒</view>
+      <input
+        class="form-input"
+        type="password"
+        maxlength="20"
+        placeholder="请确认密码"
+        value="{{confirmPassword}}"
+        bindinput="onConfirmPasswordInput"
+      />
+    </view>
+
+    <button
+      class="register-btn"
+      bindtap="handleRegister"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+    >
+      {{loading ? '注册中...' : '立即注册'}}
+    </button>
+  </view>
+
+  <view class="footer">
+    <view class="protocol" bindtap="toggleProtocol">
+      <view class="checkbox {{agreeProtocol ? 'checked' : ''}}">
+        <text wx:if="{{agreeProtocol}}">✓</text>
+      </view>
+      <text class="protocol-text">我已阅读并同意</text>
+      <text class="protocol-link" bindtap="showProtocol">《用户协议》</text>
+    </view>
+    <view class="login-link">
+      已有账号？
+      <text class="link" bindtap="goToLogin">去登录</text>
+    </view>
+  </view>
+
+  <view class="loading-mask" wx:if="{{loading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text>注册中...</text>
+    </view>
+  </view>
+</view>

@@ -19,6 +19,16 @@ const dishSchema = new mongoose.Schema({
     required: true,
     min: 0
   },
+  memberPrice: {
+    type: Number,
+    default: null,
+    min: 0
+  },
+  memberLevelId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'MemberLevel',
+    default: null
+  },
   description: {
     type: String,
     default: ''
@@ -33,6 +43,7 @@ const dishSchema = new mongoose.Schema({
   specs: [{
     name: String,
     price: Number,
+    memberPrice: Number,
     stock: Number
   }],
   status: {
@@ -41,6 +52,19 @@ const dishSchema = new mongoose.Schema({
     default: 'on'
   },
   isRecommended: {
+    type: Boolean,
+    default: false
+  },
+  isMemberOnly: {
+    type: Boolean,
+    default: false
+  },
+  pointsRequired: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  isPointsExchange: {
     type: Boolean,
     default: false
   },
@@ -55,5 +79,10 @@ const dishSchema = new mongoose.Schema({
 }, {
   timestamps: true
 });
+
+dishSchema.index({ categoryId: 1 });
+dishSchema.index({ status: 1 });
+dishSchema.index({ isMemberOnly: 1 });
+dishSchema.index({ isPointsExchange: 1 });
 
 module.exports = mongoose.model('Dish', dishSchema);

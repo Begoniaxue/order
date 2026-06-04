@@ -10,7 +10,12 @@ import {
   LogoutOutlined,
   UserOutlined,
   MenuFoldOutlined,
-  MenuUnfoldOutlined
+  MenuUnfoldOutlined,
+  TeamOutlined,
+  CrownOutlined,
+  WalletOutlined,
+  GiftOutlined,
+  RollbackOutlined
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 
@@ -59,6 +64,38 @@ function Layout() {
       key: '/orders',
       icon: <FileTextOutlined />,
       label: '订单管理',
+    },
+    {
+      key: '/member',
+      icon: <TeamOutlined />,
+      label: '会员管理',
+      children: [
+        {
+          key: '/members',
+          icon: <TeamOutlined />,
+          label: '会员列表',
+        },
+        {
+          key: '/member-levels',
+          icon: <CrownOutlined />,
+          label: '会员等级',
+        },
+        {
+          key: '/stored-value-activities',
+          icon: <WalletOutlined />,
+          label: '储值活动',
+        },
+        {
+          key: '/coupon-templates',
+          icon: <GiftOutlined />,
+          label: '优惠券',
+        },
+        {
+          key: '/refund-requests',
+          icon: <RollbackOutlined />,
+          label: '退菜审核',
+        },
+      ],
     },
   ];
 

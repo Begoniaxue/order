@@ -1,0 +1,81 @@
+<view class="page">
+  <view class="points-header">
+    <view class="points-label">我的积分</view>
+    <view class="points-amount">{{points}}</view>
+    <view class="records-entry" bindtap="goToPointsRecords">
+      <text>积分记录</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="tab-bar">
+    <view 
+      class="tab-item {{currentTab === 'coupons' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="coupons"
+    >
+      优惠券
+    </view>
+    <view 
+      class="tab-item {{currentTab === 'dishes' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="dishes"
+    >
+      菜品兑换
+    </view>
+  </view>
+
+  <view class="goods-list" wx:if="{{currentTab === 'coupons'}}">
+    <view 
+      class="goods-card" 
+      wx:for="{{coupons}}" 
+      wx:key="_id"
+      bindtap="onExchangeCoupon"
+      data-coupon="{{item}}"
+    >
+      <view class="goods-info">
+        <view class="goods-name">{{item.name}}</view>
+        <view class="goods-desc" wx:if="{{item.description}}">{{item.description}}</view>
+        <view class="goods-validity" wx:if="{{item.validDays}}">
+          有效期：{{item.validDays}}天
+        </view>
+      </view>
+      <view class="goods-right">
+        <view class="points-required">{{item.pointsRequired}}积分</view>
+        <view class="exchange-btn">立即兑换</view>
+      </view>
+    </view>
+    <view class="empty-state" wx:if="{{coupons.length === 0 && !loading}}">
+      <text class="empty-icon">🎫</text>
+      <text class="empty-text">暂无可兑换优惠券</text>
+    </view>
+  </view>
+
+  <view class="goods-list" wx:if="{{currentTab === 'dishes'}}">
+    <view 
+      class="goods-card dish-card" 
+      wx:for="{{dishes}}" 
+      wx:key="_id"
+      bindtap="onExchangeDish"
+      data-dish="{{item}}"
+    >
+      <view class="dish-image">
+        <image src="{{item.image || '/images/default-dish.png'}}" mode="aspectFill"></image>
+      </view>
+      <view class="goods-info">
+        <view class="goods-name">{{item.name}}</view>
+        <view class="goods-desc" wx:if="{{item.description}}">{{item.description}}</view>
+      </view>
+      <view class="goods-right">
+        <view class="points-required">{{item.pointsRequired}}积分</view>
+        <view class="exchange-btn">立即兑换</view>
+      </view>
+    </view>
+    <view class="empty-state" wx:if="{{dishes.length === 0 && !loading}}">
+      <text class="empty-icon">🍲</text>
+      <text class="empty-text">暂无可兑换菜品</text>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+</view>

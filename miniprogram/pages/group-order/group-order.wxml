@@ -1,0 +1,112 @@
+<view class="page">
+  <view class="group-header">
+    <view class="group-info">
+      <view class="group-title">
+        <text class="group-icon">👥</text>
+        <text class="group-label">拼单中</text>
+      </view>
+      <view class="group-no-section" bindtap="copyGroupNo">
+        <text class="group-no-label">拼单号：</text>
+        <text class="group-no">{{groupNo}}</text>
+        <text class="copy-icon">📋</text>
+      </view>
+      <view class="table-info" wx:if="{{tableNumber}}">
+        <text>桌台：{{tableNumber}}号</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="members-section">
+    <view class="section-title">参与人员 ({{members.length}}人)</view>
+    <scroll-view class="members-scroll" scroll-x="true">
+      <view class="member-item" wx:for="{{members}}" wx:key="_id">
+        <view class="member-avatar">
+          <text class="avatar-text">{{item.nickname ? item.nickname.charAt(0) : '用'}}</text>
+        </view>
+        <view class="member-name">{{item.nickname || '用户'}}</view>
+        <view class="member-tag" wx:if="{{item.isCreator}}">创建者</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="items-section">
+    <view class="section-title">
+      共享购物车
+      <text class="item-count">({{totalCount}}件)</text>
+    </view>
+    
+    <view class="empty-cart" wx:if="{{items.length === 0}}">
+      <text class="empty-icon">🛒</text>
+      <text class="empty-text">购物车是空的</text>
+      <text class="empty-hint">快去加菜吧~</text>
+    </view>
+
+    <view class="item-list" wx:else>
+      <view class="item-card" wx:for="{{items}}" wx:key="_id">
+        <view class="item-image">
+          <image src="{{item.dishImage || '/images/default-dish.png'}}" mode="aspectFill"></image>
+        </view>
+        <view class="item-content">
+          <view class="item-name">{{item.dishName}}</view>
+          <view class="item-spec" wx:if="{{item.specName && item.specName !== '默认'}}">{{item.specName}}</view>
+          <view class="item-remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
+          <view class="item-added-by">
+            <text class="added-by-icon">👤</text>
+            <text>{{item.addedBy || '未知名'}}</text>
+          </view>
+          <view class="item-bottom">
+            <text class="item-price">¥{{item.price}}</text>
+            <view class="quantity-control">
+              <view class="qty-btn" bindtap="updateItemQuantity" data-item-id="{{item._id}}" data-action="decrease">-</view>
+              <text class="qty-value">{{item.quantity}}</text>
+              <view class="qty-btn" bindtap="updateItemQuantity" data-item-id="{{item._id}}" data-action="increase">+</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="total-info">
+      <view class="total-label">合计</view>
+      <view class="total-amount">
+        <text class="currency">¥</text>
+        <text class="amount-value">{{totalAmount}}</text>
+      </view>
+    </view>
+    <view class="action-buttons">
+      <button class="btn btn-leave" bindtap="leaveGroup">离开拼单</button>
+      <button class="btn btn-add" bindtap="goAddDish">加菜</button>
+      <button class="btn btn-settle" bindtap="showSettleOptions">去结算</button>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{showSettleModal}}" bindtap="hideSettleModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">选择结算方式</view>
+      <view class="settle-options">
+        <view class="settle-option {{settleType === 'unified' ? 'active' : ''}}" bindtap="selectSettleType" data-type="unified">
+          <view class="option-icon">💳</view>
+          <view class="option-info">
+            <view class="option-title">统一结算</view>
+            <view class="option-desc">一人支付全部费用</view>
+          </view>
+          <view class="option-check">{{settleType === 'unified' ? '✓' : ''}}</view>
+        </view>
+        <view class="settle-option {{settleType === 'aa' ? 'active' : ''}}" bindtap="selectSettleType" data-type="aa">
+          <view class="option-icon">🤝</view>
+          <view class="option-info">
+            <view class="option-title">AA分账</view>
+            <view class="option-desc">按各自所选菜品支付</view>
+          </view>
+          <view class="option-check">{{settleType === 'aa' ? '✓' : ''}}</view>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="btn btn-cancel" bindtap="hideSettleModal">取消</button>
+        <button class="btn btn-confirm" bindtap="confirmSettle" loading="{{loading}}">确认结算</button>
+      </view>
+    </view>
+  </view>
+</view>

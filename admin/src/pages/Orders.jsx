@@ -1,28 +1,104 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Button, Tag, Select, Modal, Descriptions, message, Space } from 'antd';
-import { EyeOutlined } from '@ant-design/icons';
+import React, { useState, useEffect, useRef } from 'react';
+import { Table, Button, Tag, Select, Modal, Descriptions, message, Space, Input, Tabs, Badge, Card, Row, Col, Statistic } from 'antd';
+import { EyeOutlined, SearchOutlined, BellOutlined, PlayCircleOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import request from '../utils/request';
 
 const { Option } = Select;
+const { Search } = Input;
+const { TabPane } = Tabs;
 
 function Orders() {
   const [orders, setOrders] = useState([]);
+  const [allOrders, setAllOrders] = useState([]);
   const [detailVisible, setDetailVisible] = useState(false);
   const [currentOrder, setCurrentOrder] = useState(null);
-  const [statusFilter, setStatusFilter] = useState('');
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [activeTab, setActiveTab] = useState('all');
+  const [newOrderAlert, setNewOrderAlert] = useState(false);
+  const audioRef = useRef(null);
 
   useEffect(() => {
     loadOrders();
-  }, [statusFilter]);
+    setupWebSocket();
+    const interval = setInterval(loadOrders, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    filterOrders();
+  }, [activeTab, allOrders]);
+
+  const setupWebSocket = () => {
+    try {
+      const socket = new WebSocket('ws://localhost:3003');
+      
+      socket.onopen = () => {
+        console.log('WebSocket connected');
+      };
+
+      socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.type === 'newOrder') {
+          playNotificationSound();
+          setNewOrderAlert(true);
+          message.info('有新订单！');
+          loadOrders();
+          setTimeout(() => setNewOrderAlert(false), 5000);
+        } else if (data.type === 'orderUpdated') {
+          loadOrders();
+        }
+      };
+
+      socket.onclose = () => {
+        console.log('WebSocket disconnected');
+      };
+
+      return () => socket.close();
+    } catch (error) {
+      console.log('WebSocket not available, using polling');
+    }
+  };
+
+  const playNotificationSound = () => {
+    if (audioRef.current) {
+      audioRef.current.play().catch(() => {});
+    }
+  };
 
   const loadOrders = async () => {
     try {
-      const url = statusFilter ? `/orders?status=${statusFilter}` : '/orders';
-      const response = await request.get(url);
-      setOrders(response.data);
+      const response = await request.get('/orders');
+      const orderList = response.data.orders || response.data;
+      setAllOrders(orderList);
     } catch (error) {
       console.error('加载订单失败:', error);
     }
+  };
+
+  const filterOrders = () => {
+    let filtered = [...allOrders];
+    
+    if (activeTab !== 'all') {
+      filtered = filtered.filter(o => o.status === activeTab);
+    }
+
+    if (searchKeyword) {
+      filtered = filtered.filter(o => 
+        o.orderNumber.toLowerCase().includes(searchKeyword.toLowerCase()) ||
+        o.tableNumber.toString().includes(searchKeyword)
+      );
+    }
+
+    setOrders(filtered);
+  };
+
+  const handleSearch = (value) => {
+    setSearchKeyword(value);
+    setTimeout(filterOrders, 0);
+  };
+
+  const handleTabChange = (key) => {
+    setActiveTab(key);
   };
 
   const handleViewDetail = (record) => {
@@ -40,36 +116,51 @@ function Orders() {
     }
   };
 
-  const handleUpdatePaymentStatus = async (id, paymentStatus) => {
-    try {
-      await request.put(`/orders/${id}/payment`, { paymentStatus });
-      message.success('支付状态已更新');
-      loadOrders();
-    } catch (error) {
-      console.error('更新支付状态失败:', error);
-    }
+  const handleCancelOrder = async (id) => {
+    Modal.confirm({
+      title: '取消订单',
+      content: '确定要取消该订单吗？',
+      okText: '确定',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          await request.post(`/orders/${id}/cancel`, { reason: '商家取消' });
+          message.success('订单已取消');
+          loadOrders();
+        } catch (error) {
+          console.error('取消订单失败:', error);
+          message.error('取消失败');
+        }
+      }
+    });
   };
 
   const getStatusColor = (status) => {
     const colors = {
-      pending: 'orange',
-      confirmed: 'blue',
+      pending_payment: 'orange',
+      pending: 'blue',
+      confirmed: 'cyan',
       preparing: 'purple',
-      ready: 'cyan',
+      ready: 'gold',
+      served: 'green',
       completed: 'green',
       cancelled: 'red',
+      refunded: 'red'
     };
     return colors[status] || 'default';
   };
 
   const getStatusText = (status) => {
     const texts = {
-      pending: '待确认',
-      confirmed: '已确认',
+      pending_payment: '待支付',
+      pending: '新订单',
+      confirmed: '已接单',
       preparing: '制作中',
-      ready: '已就绪',
+      ready: '待上餐',
+      served: '已上餐',
       completed: '已完成',
       cancelled: '已取消',
+      refunded: '已退款'
     };
     return texts[status] || status;
   };
@@ -92,11 +183,21 @@ function Orders() {
     return texts[status] || status;
   };
 
+  const getOrderCountByStatus = (status) => {
+    return allOrders.filter(o => o.status === status).length;
+  };
+
   const columns = [
     {
       title: '订单编号',
       dataIndex: 'orderNumber',
       key: 'orderNumber',
+      render: (text, record) => (
+        <Space>
+          {record.status === 'pending' && <Badge status="processing" dot />}
+          {text}
+        </Space>
+      ),
     },
     {
       title: '桌台',
@@ -119,35 +220,16 @@ function Orders() {
       title: '订单状态',
       dataIndex: 'status',
       key: 'status',
-      render: (status, record) => (
-        <Select
-          value={status}
-          style={{ width: 120 }}
-          onChange={(value) => handleUpdateStatus(record._id, value)}
-        >
-          <Option value="pending">待确认</Option>
-          <Option value="confirmed">已确认</Option>
-          <Option value="preparing">制作中</Option>
-          <Option value="ready">已就绪</Option>
-          <Option value="completed">已完成</Option>
-          <Option value="cancelled">已取消</Option>
-        </Select>
+      render: (status) => (
+        <Tag color={getStatusColor(status)}>{getStatusText(status)}</Tag>
       ),
     },
     {
       title: '支付状态',
       dataIndex: 'paymentStatus',
       key: 'paymentStatus',
-      render: (status, record) => (
-        <Select
-          value={status}
-          style={{ width: 100 }}
-          onChange={(value) => handleUpdatePaymentStatus(record._id, value)}
-        >
-          <Option value="unpaid">未支付</Option>
-          <Option value="paid">已支付</Option>
-          <Option value="refunded">已退款</Option>
-        </Select>
+      render: (status) => (
+        <Tag color={getPaymentStatusColor(status)}>{getPaymentStatusText(status)}</Tag>
       ),
     },
     {
@@ -159,13 +241,74 @@ function Orders() {
       title: '操作',
       key: 'action',
       render: (_, record) => (
-        <Button
-          type="link"
-          icon={<EyeOutlined />}
-          onClick={() => handleViewDetail(record)}
-        >
-          详情
-        </Button>
+        <Space size="small">
+          <Button
+            type="link"
+            size="small"
+            icon={<EyeOutlined />}
+            onClick={() => handleViewDetail(record)}
+          >
+            详情
+          </Button>
+          {record.status === 'pending' && (
+            <Button
+              type="primary"
+              size="small"
+              icon={<PlayCircleOutlined />}
+              onClick={() => handleUpdateStatus(record._id, 'confirmed')}
+            >
+              接单
+            </Button>
+          )}
+          {record.status === 'confirmed' && (
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => handleUpdateStatus(record._id, 'preparing')}
+            >
+              开始制作
+            </Button>
+          )}
+          {record.status === 'preparing' && (
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => handleUpdateStatus(record._id, 'ready')}
+            >
+              完成出餐
+            </Button>
+          )}
+          {record.status === 'ready' && (
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => handleUpdateStatus(record._id, 'served')}
+            >
+              确认上餐
+            </Button>
+          )}
+          {record.status === 'served' && (
+            <Button
+              type="primary"
+              size="small"
+              icon={<CheckCircleOutlined />}
+              onClick={() => handleUpdateStatus(record._id, 'completed')}
+            >
+              完成
+            </Button>
+          )}
+          {!['completed', 'cancelled', 'refunded'].includes(record.status) && (
+            <Button
+              type="link"
+              size="small"
+              danger
+              icon={<CloseCircleOutlined />}
+              onClick={() => handleCancelOrder(record._id)}
+            >
+              取消
+            </Button>
+          )}
+        </Space>
       ),
     },
   ];
@@ -173,22 +316,92 @@ function Orders() {
   return (
     <div>
       <div className="card-header">
-        <div className="page-title" style={{ marginBottom: 0 }}>订单管理</div>
-        <Select
-          placeholder="筛选状态"
-          style={{ width: 150 }}
+        <div className="page-title" style={{ marginBottom: 0, display: 'flex', alignItems: 'center' }}>
+          订单管理
+          {newOrderAlert && (
+            <Badge status="processing" style={{ marginLeft: 10 }}>
+              <BellOutlined style={{ color: '#ff6b35' }} />
+            </Badge>
+          )}
+        </div>
+        <Search
+          placeholder="搜索订单号/桌台号"
           allowClear
-          value={statusFilter || undefined}
-          onChange={setStatusFilter}
-        >
-          <Option value="pending">待确认</Option>
-          <Option value="confirmed">已确认</Option>
-          <Option value="preparing">制作中</Option>
-          <Option value="ready">已就绪</Option>
-          <Option value="completed">已完成</Option>
-          <Option value="cancelled">已取消</Option>
-        </Select>
+          style={{ width: 300 }}
+          onSearch={handleSearch}
+          onChange={(e) => handleSearch(e.target.value)}
+          prefix={<SearchOutlined />}
+        />
       </div>
+
+      <Row gutter={16} style={{ marginBottom: 16 }}>
+        <Col span={4}>
+          <Card size="small">
+            <Statistic
+              title="待支付"
+              value={getOrderCountByStatus('pending_payment')}
+              valueStyle={{ color: '#fa8c16' }}
+            />
+          </Card>
+        </Col>
+        <Col span={4}>
+          <Card size="small">
+            <Statistic
+              title="新订单"
+              value={getOrderCountByStatus('pending')}
+              valueStyle={{ color: '#1890ff' }}
+            />
+          </Card>
+        </Col>
+        <Col span={4}>
+          <Card size="small">
+            <Statistic
+              title="制作中"
+              value={getOrderCountByStatus('preparing')}
+              valueStyle={{ color: '#722ed1' }}
+            />
+          </Card>
+        </Col>
+        <Col span={4}>
+          <Card size="small">
+            <Statistic
+              title="待上餐"
+              value={getOrderCountByStatus('ready')}
+              valueStyle={{ color: '#faad14' }}
+            />
+          </Card>
+        </Col>
+        <Col span={4}>
+          <Card size="small">
+            <Statistic
+              title="已完成"
+              value={getOrderCountByStatus('completed')}
+              valueStyle={{ color: '#52c41a' }}
+            />
+          </Card>
+        </Col>
+        <Col span={4}>
+          <Card size="small">
+            <Statistic
+              title="已取消"
+              value={getOrderCountByStatus('cancelled')}
+              valueStyle={{ color: '#ff4d4f' }}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      <Tabs activeKey={activeTab} onChange={handleTabChange}>
+        <TabPane tab="全部" key="all" />
+        <TabPane tab={`待支付 (${getOrderCountByStatus('pending_payment')})`} key="pending_payment" />
+        <TabPane tab={`新订单 (${getOrderCountByStatus('pending')})`} key="pending" />
+        <TabPane tab={`已接单 (${getOrderCountByStatus('confirmed')})`} key="confirmed" />
+        <TabPane tab={`制作中 (${getOrderCountByStatus('preparing')})`} key="preparing" />
+        <TabPane tab={`待上餐 (${getOrderCountByStatus('ready')})`} key="ready" />
+        <TabPane tab={`已上餐 (${getOrderCountByStatus('served')})`} key="served" />
+        <TabPane tab={`已完成 (${getOrderCountByStatus('completed')})`} key="completed" />
+        <TabPane tab={`已取消 (${getOrderCountByStatus('cancelled')})`} key="cancelled" />
+      </Tabs>
 
       <Table
         columns={columns}
@@ -206,14 +419,15 @@ function Orders() {
             关闭
           </Button>,
         ]}
-        width={600}
+        width={700}
       >
         {currentOrder && (
           <div>
-            <Descriptions column={1} bordered size="small">
+            <Descriptions column={2} bordered size="small">
               <Descriptions.Item label="订单编号">{currentOrder.orderNumber}</Descriptions.Item>
               <Descriptions.Item label="桌台">{currentOrder.tableNumber}号桌</Descriptions.Item>
               <Descriptions.Item label="订单金额">¥{currentOrder.totalAmount.toFixed(2)}</Descriptions.Item>
+              <Descriptions.Item label="支付金额">¥{currentOrder.totalAmount.toFixed(2)}</Descriptions.Item>
               <Descriptions.Item label="订单状态">
                 <Tag color={getStatusColor(currentOrder.status)}>
                   {getStatusText(currentOrder.status)}
@@ -224,8 +438,17 @@ function Orders() {
                   {getPaymentStatusText(currentOrder.paymentStatus)}
                 </Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="备注">{currentOrder.remark || '-'}</Descriptions.Item>
+              <Descriptions.Item label="备注" span={2}>{currentOrder.remark || '-'}</Descriptions.Item>
               <Descriptions.Item label="下单时间">{currentOrder.createdAt}</Descriptions.Item>
+              {currentOrder.paidAt && (
+                <Descriptions.Item label="支付时间">{currentOrder.paidAt}</Descriptions.Item>
+              )}
+              {currentOrder.cancelledAt && (
+                <Descriptions.Item label="取消时间">{currentOrder.cancelledAt}</Descriptions.Item>
+              )}
+              {currentOrder.cancelledReason && (
+                <Descriptions.Item label="取消原因" span={2}>{currentOrder.cancelledReason}</Descriptions.Item>
+              )}
             </Descriptions>
 
             <div style={{ marginTop: 24 }}>

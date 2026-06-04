@@ -1,0 +1,37 @@
+<view class="page">
+  <view class="balance-header">
+    <view class="balance-label">当前余额</view>
+    <view class="balance-amount">¥{{balance}}</view>
+  </view>
+
+  <view class="section-title">储值明细</view>
+
+  <view class="record-list" wx:if="{{records.length > 0}}">
+    <view class="record-item" wx:for="{{records}}" wx:key="_id">
+      <view class="record-left">
+        <view class="record-title">
+          {{item.activityName || '储值充值'}}
+        </view>
+        <view class="record-time">
+          {{item.createdAt ? item.createdAt.replace('T', ' ').slice(0, 16) : ''}}
+        </view>
+        <view class="record-bonus" wx:if="{{item.bonusAmount > 0}}">
+          赠送¥{{item.bonusAmount}}
+        </view>
+      </view>
+      <view class="record-right">
+        <view class="record-amount">+¥{{item.amount}}</view>
+        <view class="record-status {{item.status === 'success' ? 'success' : item.status === 'pending' ? 'pending' : 'failed'}}">
+          {{item.status === 'success' ? '已成功' : item.status === 'pending' ? '处理中' : item.status === 'failed' ? '已失败' : item.status}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:elif="{{!loading}}">
+    <text class="empty-icon">💰</text>
+    <text class="empty-text">暂无储值记录</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+</view>

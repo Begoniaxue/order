@@ -1,0 +1,75 @@
+<view class="page">
+  <view class="header">
+    <view class="logo">
+      <text class="logo-icon">👤</text>
+    </view>
+    <view class="title">会员登录</view>
+    <view class="subtitle">登录享更多会员专属权益</view>
+  </view>
+
+  <view class="form-card">
+    <view class="form-item">
+      <view class="input-icon">📱</view>
+      <input
+        class="form-input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入手机号"
+        value="{{phone}}"
+        bindinput="onPhoneInput"
+      />
+    </view>
+    <view class="form-item">
+      <view class="input-icon">🔒</view>
+      <input
+        class="form-input"
+        type="password"
+        maxlength="20"
+        placeholder="请输入密码"
+        value="{{password}}"
+        bindinput="onPasswordInput"
+      />
+    </view>
+
+    <button
+      class="login-btn"
+      bindtap="handleLogin"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+    >
+      {{loading ? '登录中...' : '登录'}}
+    </button>
+
+    <button
+      class="quick-login-btn"
+      open-type="getPhoneNumber"
+      bindgetphonenumber="handleQuickLogin"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+    >
+      <text class="wechat-icon">💬</text>
+      微信一键登录
+    </button>
+  </view>
+
+  <view class="footer">
+    <view class="protocol" bindtap="toggleProtocol">
+      <view class="checkbox {{agreeProtocol ? 'checked' : ''}}">
+        <text wx:if="{{agreeProtocol}}">✓</text>
+      </view>
+      <text class="protocol-text">我已阅读并同意</text>
+      <text class="protocol-link" bindtap="showProtocol">《用户协议》</text>
+    </view>
+    <view class="register-link">
+      还没有账号？
+      <text class="link" bindtap="goToRegister">立即注册</text>
+    </view>
+  </view>
+
+  <view class="loading-mask" wx:if="{{loading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text>登录中...</text>
+    </view>
+  </view>
+</view>

@@ -1,89 +1,124 @@
 <view class="page">
-  <view class="table-selector" bindtap="toggleTableSelector">
-    <view class="table-label">桌台：</view>
-    <view class="table-value {{!tableId ? 'empty' : ''}}">
-      {{tableNumber ? tableNumber + '号桌' : '请选择桌台'}}
-    </view>
-    <text class="arrow">▼</text>
+  <view class="mode-banner" wx:if="{{isAddonMode}}">
+    <text class="mode-icon">➕</text>
+    <text class="mode-text">加菜模式 - 将添加到当前订单</text>
   </view>
 
-  <view class="cart-header">
-    <text class="title">购物车</text>
-    <text class="clear-btn" bindtap="clearCart" wx:if="{{cartItems.length > 0}}">清空</text>
+  <view class="mode-banner group-banner" wx:if="{{isGroupOrder}}" bindtap="goToGroupOrder">
+    <text class="mode-icon">👥</text>
+    <text class="mode-text">拼单模式 - 拼单号：{{groupNo}}</text>
+    <text class="mode-arrow">›</text>
   </view>
 
-  <view class="cart-list" wx:if="{{cartItems.length > 0}}">
-    <view class="cart-item" wx:for="{{cartItems}}" wx:key="dishId+specName">
-      <view class="item-image">
-        <image src="{{item.dishImage || '/images/default-dish.png'}}" mode="aspectFill"></image>
+  <view class="table-info" wx:if="{{tableNumber && !isAddonMode && !isGroupOrder}}">
+    <text class="table-icon">🪑</text>
+    <text>桌台：{{tableNumber}}号</text>
+  </view>
+
+  <view class="member-discount" wx:if="{{isMemberLoggedIn && memberDiscount < 1}}">
+    <text class="discount-icon">🎫</text>
+    <text class="discount-text">会员专享 {{memberDiscountDisplay}} 折优惠</text>
+    <text class="saved-text">已省 ¥{{savedAmount}}</text>
+  </view>
+
+  <view class="cart-section">
+    <view class="section-header">
+      <view class="section-title">
+        <text>购物车</text>
+        <text class="count-badge">({{totalCount}})</text>
       </view>
-      <view class="item-info">
-        <view class="item-name">{{item.dishName}}</view>
-        <view class="item-spec">{{item.specName}}</view>
-        <view class="item-bottom">
-          <text class="item-price">¥{{item.price}}</text>
-          <view class="quantity-control">
-            <view class="qty-btn" bindtap="decreaseItem" data-dish-id="{{item.dishId}}" data-spec-name="{{item.specName}}">-</view>
-            <text class="qty-value">{{item.quantity}}</text>
-            <view class="qty-btn" bindtap="increaseItem" data-dish-id="{{item.dishId}}" data-spec-name="{{item.specName}}">+</view>
+      <view class="clear-btn" wx:if="{{cart.length > 0}}" bindtap="clearCart">清空</view>
+    </view>
+
+    <view class="empty-cart" wx:if="{{cart.length === 0}}">
+      <text class="empty-icon">🛒</text>
+      <text class="empty-text">购物车是空的</text>
+      <text class="empty-hint">快去挑选喜欢的菜品吧~</text>
+      <button class="go-add-btn" bindtap="goAddDish">去加菜</button>
+    </view>
+
+    <view class="cart-list" wx:else>
+      <view class="cart-item" wx:for="{{cart}}" wx:key="dishId" wx:for-item="item" wx:for-index="idx">
+        <view class="item-image">
+          <image src="{{item.dishImage || '/images/default-dish.png'}}" mode="aspectFill"></image>
+        </view>
+        <view class="item-content">
+          <view class="item-name">{{item.dishName}}</view>
+          <view class="item-spec" wx:if="{{item.specName && item.specName !== '默认'}}">{{item.specName}}</view>
+          <view class="item-remark" wx:if="{{item.remark}}" bindtap="openRemarkModal" data-dish-id="{{item.dishId}}" data-spec-name="{{item.specName}}" data-remark="{{item.remark}}">
+            <text class="remark-icon">📝</text>
+            <text class="remark-text">{{item.remark}}</text>
+            <text class="remark-edit">编辑</text>
+          </view>
+          <view class="add-remark" wx:else bindtap="openRemarkModal" data-dish-id="{{item.dishId}}" data-spec-name="{{item.specName}}" data-remark="{{item.remark}}">
+            <text class="remark-icon">📝</text>
+            <text class="remark-text">添加备注</text>
+          </view>
+          <view class="item-bottom">
+            <view class="price-section">
+              <text class="current-price" wx:if="{{isMemberLoggedIn && item.memberPrice}}">
+                ¥{{item.price}}
+              </text>
+              <text class="original-price" wx:if="{{isMemberLoggedIn && item.memberPrice && item.originalPrice > item.price}}">
+                ¥{{item.originalPrice}}
+              </text>
+              <text class="price" wx:else>¥{{item.price}}</text>
+              <text class="member-tag" wx:if="{{isMemberLoggedIn && item.memberPrice}}">会员价</text>
+            </view>
+            <view class="quantity-control">
+              <view class="qty-btn" bindtap="updateQuantity" data-dish-id="{{item.dishId}}" data-spec-name="{{item.specName}}" data-remark="{{item.remark}}" data-action="decrease">-</view>
+              <text class="qty-value">{{item.quantity}}</text>
+              <view class="qty-btn" bindtap="updateQuantity" data-dish-id="{{item.dishId}}" data-spec-name="{{item.specName}}" data-remark="{{item.remark}}" data-action="increase">+</view>
+            </view>
           </view>
         </view>
       </view>
-      <view class="item-subtotal">
-        <text class="subtotal-label">小计</text>
-        <text class="subtotal-price">¥{{item.subtotal}}</text>
-      </view>
-      <view class="delete-btn" bindtap="removeItem" data-dish-id="{{item.dishId}}" data-spec-name="{{item.specName}}">×</view>
     </view>
   </view>
 
-  <view class="empty-cart" wx:else>
-    <text class="empty-icon">🛒</text>
-    <text class="empty-text">购物车是空的</text>
-    <text class="empty-hint">快去挑选美食吧~</text>
-    <button class="go-shop-btn" bindtap="goToMenu">去点餐</button>
-  </view>
-
-  <view class="remark-section" wx:if="{{cartItems.length > 0}}">
-    <view class="remark-label">备注：</view>
-    <input 
-      class="remark-input" 
-      placeholder="请输入备注信息（如：少辣、不要香菜等）"
-      value="{{remark}}"
-      bindinput="onRemarkInput"
-    />
-  </view>
-
-  <view class="table-modal" wx:if="{{showTableSelector}}" bindtap="toggleTableSelector">
-    <view class="modal-content" catchtap="">
-      <view class="modal-header">
-        <text class="modal-title">选择桌台</text>
-        <text class="modal-close" bindtap="toggleTableSelector">×</text>
+  <view class="bottom-bar">
+    <view class="total-section">
+      <view class="total-row" wx:if="{{isMemberLoggedIn && memberDiscount < 1}}">
+        <text class="total-label">原价</text>
+        <text class="original-total">¥{{totalAmount}}</text>
       </view>
-      <scroll-view class="table-list" scroll-y="true">
-        <view 
-          class="table-option {{tableId === item._id ? 'selected' : ''}}"
-          wx:for="{{tables}}" 
-          wx:key="_id"
-          bindtap="selectTable"
-          data-table="{{item}}"
-        >
-          <text class="table-no">{{item.tableNumber}}号桌</text>
-          <text class="table-seats">{{item.seatCount}}人座</text>
-          <text class="table-status {{item.status}}">{{item.status === 'free' ? '空闲' : '占用'}}</text>
+      <view class="total-row main">
+        <text class="total-label">合计</text>
+        <view class="total-amount">
+          <text class="currency">¥</text>
+          <text class="amount-value">{{discountedTotal}}</text>
         </view>
-      </scroll-view>
+      </view>
     </view>
+    <button 
+      class="submit-btn" 
+      bindtap="submitOrder" 
+      loading="{{submitting}}"
+      disabled="{{cart.length === 0}}"
+    >
+      {{isAddonMode ? '确认加菜' : (isGroupOrder ? '加入拼单' : '去结算')}}
+    </button>
   </view>
 
-  <view class="bottom-bar" wx:if="{{cartItems.length > 0}}">
-    <view class="total-info">
-      <text class="total-label">合计：</text>
-      <text class="total-amount">¥{{totalAmount.toFixed(2)}}</text>
-      <text class="total-count">（共{{totalCount}}件）</text>
+  <view class="modal-mask" wx:if="{{showRemarkModal}}" bindtap="hideRemarkModal">
+    <view class="modal-content" catchtap="">
+      <view class="modal-title">添加备注</view>
+      <view class="modal-subtitle">{{currentEditItem.dishName}}</view>
+      <textarea 
+        class="remark-textarea"
+        placeholder="如：不要香菜、少辣等特殊要求"
+        value="{{remarkInput}}"
+        bindinput="onRemarkInput"
+        maxlength="100"
+        auto-height
+      />
+      <view class="quick-remarks">
+        <text class="quick-tag" wx:for="{{['不要葱','不要香菜','少辣','微辣','中辣','特辣','不要辣']}}" wx:key="*this" bindtap="onRemarkInput" data-value="{{item}}">{{item}}</text>
+      </view>
+      <view class="modal-footer">
+        <button class="btn btn-cancel" bindtap="hideRemarkModal">取消</button>
+        <button class="btn btn-confirm" bindtap="saveRemark">保存</button>
+      </view>
     </view>
-    <button class="submit-btn {{!isStoreOpen ? 'disabled' : ''}}" bindtap="submitOrder">
-      {{isStoreOpen ? '提交订单' : '门店已停业'}}
-    </button>
   </view>
 </view>

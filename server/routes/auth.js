@@ -5,6 +5,6 @@ const auth = require('../middleware/auth');
 
 router.post('/login', authController.login);
 router.post('/mini-login', authController.miniLogin);
-router.get('/profile', auth, authController.getProfile);
+router.get('/profile', auth(['admin']), authController.getProfile);
 
 module.exports = router;

@@ -64,7 +64,7 @@ exports.miniLogin = async (req, res) => {
 exports.getProfile = async (req, res) => {
   try {
     res.json({
-      id: req.admin.id,
+      _id: req.admin._id,
       username: req.admin.username
     });
   } catch (error) {

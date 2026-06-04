@@ -1,0 +1,140 @@
+<view class="page" wx:if="{{order}}">
+  <view class="order-header">
+    <view class="order-status">
+      <text class="status-icon">📋</text>
+      <text class="status-text">{{statusText[order.status] || order.status}}</text>
+    </view>
+    <view class="order-no">订单号：{{order.orderNo || order._id}}</view>
+    <view class="order-time">下单时间：{{order.createTime}}</view>
+    <view class="table-info" wx:if="{{order.tableNumber}}">
+      <text class="table-icon">🪑</text>
+      <text>桌台：{{order.tableNumber}}号</text>
+    </view>
+  </view>
+
+  <view class="action-bar">
+    <button class="action-btn add-btn" bindtap="goAddDish">
+      <text class="btn-icon">➕</text>
+      <text>加菜</text>
+    </button>
+    <button class="action-btn refund-btn" bindtap="goRefund" wx:if="{{hasRefundableItems}}">
+      <text class="btn-icon">↩️</text>
+      <text>退菜</text>
+    </button>
+  </view>
+
+  <view class="dish-section">
+    <view class="section-title">菜品清单</view>
+    
+    <view class="dish-list">
+      <view class="dish-item" wx:for="{{mainItems}}" wx:key="_id">
+        <view class="dish-image">
+          <image src="{{item.dishImage || '/images/default-dish.png'}}" mode="aspectFill"></image>
+        </view>
+        <view class="dish-content">
+          <view class="dish-name">{{item.dishName}}</view>
+          <view class="dish-spec" wx:if="{{item.specName && item.specName !== '默认'}}">{{item.specName}}</view>
+          <view class="dish-remark" wx:if="{{item.remark}}">
+            <text class="remark-icon">📝</text>
+            <text>{{item.remark}}</text>
+          </view>
+          <view class="dish-bottom">
+            <text class="dish-price">¥{{item.price}}</text>
+            <text class="dish-quantity">×{{item.quantity}}</text>
+          </view>
+        </view>
+        <view class="dish-status {{getItemStatusClass(item.status)}}">
+          {{getItemStatusText(item.status)}}
+        </view>
+      </view>
+    </view>
+
+    <view class="addon-section" wx:for="{{addonOrders}}" wx:key="_id" wx:for-item="addon">
+      <view class="addon-header">
+        <text class="addon-icon">➕</text>
+        <text class="addon-title">{{addon.addonTime}}</text>
+        <text class="addon-amount">¥{{addon.totalAmount}}</text>
+      </view>
+      <view class="dish-list">
+        <view class="dish-item" wx:for="{{addon.items}}" wx:key="_id" wx:for-item="item">
+          <view class="dish-image">
+            <image src="{{item.dishImage || '/images/default-dish.png'}}" mode="aspectFill"></image>
+          </view>
+          <view class="dish-content">
+            <view class="dish-name">{{item.dishName}}</view>
+            <view class="dish-spec" wx:if="{{item.specName && item.specName !== '默认'}}">{{item.specName}}</view>
+            <view class="dish-remark" wx:if="{{item.remark}}">
+              <text class="remark-icon">📝</text>
+              <text>{{item.remark}}</text>
+            </view>
+            <view class="dish-bottom">
+              <text class="dish-price">¥{{item.price}}</text>
+              <text class="dish-quantity">×{{item.quantity}}</text>
+            </view>
+          </view>
+          <view class="dish-status {{getItemStatusClass(item.status)}}">
+            {{getItemStatusText(item.status)}}
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="discount-section" bindtap="toggleDiscountDetail">
+    <view class="discount-header">
+      <text class="discount-icon">🎁</text>
+      <text class="discount-title">优惠明细</text>
+      <text class="discount-amount">-¥{{order.discountAmount}}</text>
+      <text class="discount-arrow {{showDiscountDetail ? 'expanded' : ''}}">›</text>
+    </view>
+    <view class="discount-detail" wx:if="{{showDiscountDetail}}">
+      <view class="discount-item" wx:if="{{order.originalAmount > order.totalAmount}}">
+        <text class="discount-name">商品合计</text>
+        <text class="discount-value">¥{{order.originalAmountText}}</text>
+      </view>
+      <view class="discount-item" wx:if="{{order.memberDiscount && order.memberDiscount < 1}}">
+        <text class="discount-name">会员折扣 ({{(order.memberDiscount * 10).toFixed(1)}}折)</text>
+        <text class="discount-value negative">-¥{{(order.originalAmount * (1 - order.memberDiscount)).toFixed(2)}}</text>
+      </view>
+      <view class="discount-item" wx:if="{{order.couponDiscount}}">
+        <text class="discount-name">优惠券</text>
+        <text class="discount-value negative">-¥{{order.couponDiscount.toFixed(2)}}</text>
+      </view>
+      <view class="discount-item" wx:if="{{order.pointsDiscount}}">
+        <text class="discount-name">积分抵扣</text>
+        <text class="discount-value negative">-¥{{order.pointsDiscount.toFixed(2)}}</text>
+      </view>
+      <view class="discount-item total">
+        <text class="discount-name">实付金额</text>
+        <text class="discount-value total-value">¥{{order.totalAmountText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="payment-section">
+    <view class="section-title">支付信息</view>
+    <view class="payment-item">
+      <text class="payment-label">支付方式</text>
+      <text class="payment-value">{{order.payMethod === 'wechat' ? '微信支付' : (order.payMethod === 'balance' ? '余额支付' : order.payMethod)}}</text>
+    </view>
+    <view class="payment-item" wx:if="{{order.payTime}}">
+      <text class="payment-label">支付时间</text>
+      <text class="payment-value">{{order.payTime}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="total-info">
+      <text class="total-label">实付</text>
+      <text class="total-currency">¥</text>
+      <text class="total-amount">{{order.totalAmountText}}</text>
+    </view>
+    <view class="bottom-actions">
+      <button class="btn btn-secondary" bindtap="goToIndex">返回首页</button>
+    </view>
+  </view>
+</view>
+
+<view class="loading" wx:else>
+  <text>加载中...</text>
+</view>

@@ -4,7 +4,20 @@
     "pages/index/index",
     "pages/dish-detail/dish-detail",
     "pages/cart/cart",
-    "pages/order-result/order-result"
+    "pages/orders/orders",
+    "pages/order-detail/order-detail",
+    "pages/order-result/order-result",
+    "pages/member/member",
+    "pages/member-card/member-card",
+    "pages/member-login/member-login",
+    "pages/member-register/member-register",
+    "pages/recharge/recharge",
+    "pages/points-mall/points-mall",
+    "pages/coupons/coupons",
+    "pages/group-order/group-order",
+    "pages/refund-request/refund-request",
+    "pages/points-records/points-records",
+    "pages/recharge-records/recharge-records"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -30,6 +43,18 @@
         "text": "购物车",
         "iconPath": "images/cart.png",
         "selectedIconPath": "images/cart-active.png"
+      },
+      {
+        "pagePath": "pages/orders/orders",
+        "text": "订单",
+        "iconPath": "images/cart.png",
+        "selectedIconPath": "images/cart-active.png"
+      },
+      {
+        "pagePath": "pages/member/member",
+        "text": "我的",
+        "iconPath": "images/user.png",
+        "selectedIconPath": "images/user-active.png"
       }
     ]
   },

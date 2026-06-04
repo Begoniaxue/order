@@ -1,0 +1,404 @@
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-bottom: 140rpx;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  font-size: 28rpx;
+  color: #999;
+}
+
+.order-header {
+  background: linear-gradient(135deg, #ff6b35 0%, #ff8c5a 100%);
+  padding: 40rpx 30rpx;
+  color: #fff;
+}
+
+.order-status {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.status-icon {
+  font-size: 40rpx;
+  margin-right: 12rpx;
+}
+
+.status-text {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.order-no,
+.order-time {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-bottom: 8rpx;
+}
+
+.table-info {
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-top: 12rpx;
+}
+
+.table-icon {
+  margin-right: 8rpx;
+}
+
+.action-bar {
+  display: flex;
+  padding: 20rpx 30rpx;
+  background-color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  margin: 0;
+  padding: 0;
+}
+
+.action-btn .btn-icon {
+  margin-right: 8rpx;
+  font-size: 28rpx;
+}
+
+.add-btn {
+  background-color: #ff6b35;
+  color: #fff;
+  margin-right: 20rpx;
+}
+
+.refund-btn {
+  background-color: #fff3ee;
+  color: #ff6b35;
+}
+
+.dish-section {
+  background-color: #fff;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.dish-list {
+  margin-top: 10rpx;
+}
+
+.dish-item {
+  display: flex;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+.dish-item:last-child {
+  border-bottom: none;
+}
+
+.dish-image {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.dish-image image {
+  width: 100%;
+  height: 100%;
+}
+
+.dish-content {
+  flex: 1;
+  margin-left: 20rpx;
+  display: flex;
+  flex-direction: column;
+  padding-right: 120rpx;
+}
+
+.dish-name {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+}
+
+.dish-spec {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 6rpx;
+}
+
+.dish-remark {
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: #ff6b35;
+  margin-bottom: 8rpx;
+  padding: 4rpx 10rpx;
+  background-color: #fff3ee;
+  border-radius: 4rpx;
+  align-self: flex-start;
+}
+
+.remark-icon {
+  margin-right: 4rpx;
+  font-size: 20rpx;
+}
+
+.dish-bottom {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+}
+
+.dish-price {
+  font-size: 28rpx;
+  color: #ff6b35;
+  font-weight: bold;
+  margin-right: 12rpx;
+}
+
+.dish-quantity {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.dish-status {
+  position: absolute;
+  top: 20rpx;
+  right: 0;
+  padding: 6rpx 12rpx;
+  border-radius: 4rpx;
+  font-size: 22rpx;
+}
+
+.status-pending {
+  background-color: #fff7e6;
+  color: #fa8c16;
+}
+
+.status-preparing {
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+.status-served {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+.status-cancelled,
+.status-refunded {
+  background-color: #f5f5f5;
+  color: #999;
+}
+
+.addon-section {
+  margin-top: 30rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx dashed #e8e8e8;
+}
+
+.addon-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.addon-icon {
+  font-size: 28rpx;
+  margin-right: 8rpx;
+  color: #52c41a;
+}
+
+.addon-title {
+  flex: 1;
+  font-size: 26rpx;
+  color: #52c41a;
+  font-weight: bold;
+}
+
+.addon-amount {
+  font-size: 26rpx;
+  color: #ff6b35;
+  font-weight: bold;
+}
+
+.discount-section {
+  background-color: #fff;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.discount-header {
+  display: flex;
+  align-items: center;
+}
+
+.discount-icon {
+  font-size: 28rpx;
+  margin-right: 12rpx;
+}
+
+.discount-title {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.discount-amount {
+  font-size: 28rpx;
+  color: #ff4d4f;
+  font-weight: bold;
+  margin-right: 12rpx;
+}
+
+.discount-arrow {
+  font-size: 32rpx;
+  color: #999;
+  transition: transform 0.3s;
+}
+
+.discount-arrow.expanded {
+  transform: rotate(90deg);
+}
+
+.discount-detail {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.discount-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10rpx 0;
+}
+
+.discount-item.total {
+  border-top: 1rpx solid #f0f0f0;
+  margin-top: 10rpx;
+  padding-top: 20rpx;
+}
+
+.discount-name {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.discount-value {
+  font-size: 26rpx;
+  color: #333;
+}
+
+.discount-value.negative {
+  color: #ff4d4f;
+}
+
+.discount-value.total-value {
+  font-size: 30rpx;
+  color: #ff6b35;
+  font-weight: bold;
+}
+
+.payment-section {
+  background-color: #fff;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.payment-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10rpx 0;
+}
+
+.payment-label {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.payment-value {
+  font-size: 26rpx;
+  color: #333;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  padding: 20rpx 30rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
+  z-index: 100;
+}
+
+.total-info {
+  display: flex;
+  align-items: baseline;
+}
+
+.total-label {
+  font-size: 26rpx;
+  color: #666;
+  margin-right: 8rpx;
+}
+
+.total-currency {
+  font-size: 26rpx;
+  color: #ff6b35;
+}
+
+.total-amount {
+  font-size: 40rpx;
+  color: #ff6b35;
+  font-weight: bold;
+}
+
+.bottom-actions {
+  display: flex;
+}
+
+.btn-secondary {
+  width: 200rpx;
+  height: 70rpx;
+  line-height: 70rpx;
+  background-color: #f5f5f5;
+  color: #666;
+  border-radius: 35rpx;
+  font-size: 26rpx;
+  margin: 0;
+  padding: 0;
+}

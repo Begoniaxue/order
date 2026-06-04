@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="balance-header">
+    <view class="balance-label">账户余额</view>
+    <view class="balance-amount">¥{{balance}}</view>
+    <view class="records-entry" bindtap="goToRecords">
+      <text>充值记录</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="section-title">储值活动</view>
+  
+  <view class="activity-list" wx:if="{{activities.length > 0}}">
+    <view 
+      class="activity-card" 
+      wx:for="{{activities}}" 
+      wx:key="_id"
+      bindtap="onRecharge"
+      data-activity="{{item}}"
+    >
+      <view class="activity-left">
+        <view class="activity-amount">
+          <text class="currency">¥</text>
+          <text class="amount">{{item.amount}}</text>
+        </view>
+        <view class="activity-bonus" wx:if="{{item.bonusAmount > 0}}">
+          赠送¥{{item.bonusAmount}}
+        </view>
+        <view class="activity-desc" wx:if="{{item.description}}">
+          {{item.description}}
+        </view>
+      </view>
+      <view class="activity-right">
+        <view class="recharge-btn">立即充值</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:elif="{{!loading}}">
+    <text class="empty-icon">💰</text>
+    <text class="empty-text">暂无储值活动</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+</view>

@@ -8,6 +8,11 @@ import Tables from './pages/Tables';
 import Categories from './pages/Categories';
 import Dishes from './pages/Dishes';
 import Orders from './pages/Orders';
+import Members from './pages/Members';
+import MemberLevels from './pages/MemberLevels';
+import StoredValueActivities from './pages/StoredValueActivities';
+import CouponTemplates from './pages/CouponTemplates';
+import RefundRequests from './pages/RefundRequests';
 
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem('token');
@@ -33,6 +38,11 @@ function App() {
         <Route path="categories" element={<Categories />} />
         <Route path="dishes" element={<Dishes />} />
         <Route path="orders" element={<Orders />} />
+        <Route path="members" element={<Members />} />
+        <Route path="member-levels" element={<MemberLevels />} />
+        <Route path="stored-value-activities" element={<StoredValueActivities />} />
+        <Route path="coupon-templates" element={<CouponTemplates />} />
+        <Route path="refund-requests" element={<RefundRequests />} />
       </Route>
     </Routes>
   );
