@@ -50,7 +50,10 @@ Page({
     try {
       const res = await api.groupOrder.getByGroupNo(groupNo);
       const groupOrder = res;
-      const members = groupOrder.members || [];
+      const members = (groupOrder.members || []).map(member => ({
+        ...member,
+        avatarChar: member.nickname ? member.nickname.charAt(0) : '用'
+      }));
       const items = groupOrder.items || [];
       
       const totalAmount = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);

@@ -63,7 +63,7 @@
           <view class="coupon-name">{{item.name}}</view>
           <view class="coupon-type">{{item.type === 'fixed' ? '满减券' : item.type === 'percent' ? '折扣券' : '赠菜券'}}</view>
           <view class="coupon-validity">
-            有效期至 {{item.expireAt ? item.expireAt.slice(0, 10) : '长期有效'}}
+            有效期至 {{item.expireAtDisplay}}
           </view>
           <view class="coupon-desc" wx:if="{{item.description}}">
             {{item.description}}

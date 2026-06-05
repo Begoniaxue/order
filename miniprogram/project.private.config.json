@@ -3,6 +3,7 @@
   "appid": "wxd45c0c3b2a1e2345",
   "projectname": "miniprogram",
   "setting": {
-    "compileHotReLoad": true
+    "compileHotReLoad": true,
+    "urlCheck": false
   }
 }

@@ -57,8 +57,12 @@ Page({
   loadRecords() {
     return new Promise((resolve, reject) => {
       api.member.getRecords('points').then(res => {
+        const records = (res || []).map(item => ({
+          ...item,
+          createdAtDisplay: this.formatDateTime(item.createdAt)
+        }));
         this.setData({
-          records: res || []
+          records
         });
         resolve();
       }).catch(err => {

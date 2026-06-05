@@ -21,8 +21,12 @@ Page({
   loadCoupons() {
     this.setData({ loading: true });
     api.coupon.getCoupons(this.data.currentTab).then(res => {
+      const coupons = (res || []).map(item => ({
+        ...item,
+        expireAtDisplay: item.expireAt ? this.formatDate(item.expireAt) : '长期有效'
+      }));
       this.setData({
-        coupons: res || [],
+        coupons,
         loading: false
       });
       wx.stopPullDownRefresh();

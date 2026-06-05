@@ -93,16 +93,16 @@
         <text class="discount-value">¥{{order.originalAmountText}}</text>
       </view>
       <view class="discount-item" wx:if="{{order.memberDiscount && order.memberDiscount < 1}}">
-        <text class="discount-name">会员折扣 ({{(order.memberDiscount * 10).toFixed(1)}}折)</text>
-        <text class="discount-value negative">-¥{{(order.originalAmount * (1 - order.memberDiscount)).toFixed(2)}}</text>
+        <text class="discount-name">会员折扣 ({{order.memberDiscountDisplay}}折)</text>
+        <text class="discount-value negative">-¥{{order.memberDiscountAmount}}</text>
       </view>
       <view class="discount-item" wx:if="{{order.couponDiscount}}">
         <text class="discount-name">优惠券</text>
-        <text class="discount-value negative">-¥{{order.couponDiscount.toFixed(2)}}</text>
+        <text class="discount-value negative">-¥{{order.couponDiscountDisplay}}</text>
       </view>
       <view class="discount-item" wx:if="{{order.pointsDiscount}}">
         <text class="discount-name">积分抵扣</text>
-        <text class="discount-value negative">-¥{{order.pointsDiscount.toFixed(2)}}</text>
+        <text class="discount-value negative">-¥{{order.pointsDiscountDisplay}}</text>
       </view>
       <view class="discount-item total">
         <text class="discount-name">实付金额</text>

@@ -21,7 +21,7 @@
     <scroll-view class="members-scroll" scroll-x="true">
       <view class="member-item" wx:for="{{members}}" wx:key="_id">
         <view class="member-avatar">
-          <text class="avatar-text">{{item.nickname ? item.nickname.charAt(0) : '用'}}</text>
+          <text class="avatar-text">{{item.avatarChar}}</text>
         </view>
         <view class="member-name">{{item.nickname || '用户'}}</view>
         <view class="member-tag" wx:if="{{item.isCreator}}">创建者</view>

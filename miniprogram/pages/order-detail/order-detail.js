@@ -44,6 +44,12 @@ Page({
       order.discountAmount = order.originalAmount && order.totalAmount 
         ? (order.originalAmount - order.totalAmount).toFixed(2) 
         : '0.00';
+      order.memberDiscountDisplay = order.memberDiscount ? (order.memberDiscount * 10).toFixed(1) : '0';
+      order.memberDiscountAmount = order.originalAmount && order.memberDiscount
+        ? (order.originalAmount * (1 - order.memberDiscount)).toFixed(2)
+        : '0.00';
+      order.couponDiscountDisplay = order.couponDiscount ? order.couponDiscount.toFixed(2) : '0.00';
+      order.pointsDiscountDisplay = order.pointsDiscount ? order.pointsDiscount.toFixed(2) : '0.00';
       
       const items = order.items || [];
       const mainItems = items.filter(item => !item.isAddon);

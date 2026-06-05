@@ -13,7 +13,7 @@
           {{item.activityName || '储值充值'}}
         </view>
         <view class="record-time">
-          {{item.createdAt ? item.createdAt.replace('T', ' ').slice(0, 16) : ''}}
+          {{item.createdAtDisplay}}
         </view>
         <view class="record-bonus" wx:if="{{item.bonusAmount > 0}}">
           赠送¥{{item.bonusAmount}}

@@ -10,7 +10,7 @@
     <view class="record-item" wx:for="{{records}}" wx:key="_id">
       <view class="record-left">
         <view class="record-source">{{item.source || '积分变动'}}</view>
-        <view class="record-time">{{item.createdAt ? item.createdAt.replace('T', ' ').slice(0, 16) : ''}}</view>
+        <view class="record-time">{{item.createdAtDisplay}}</view>
       </view>
       <view class="record-right">
         <view class="record-amount {{item.type === 'earn' ? 'earn' : 'spend'}}">
